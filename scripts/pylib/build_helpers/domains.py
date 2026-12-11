@@ -64,6 +64,11 @@ handler = logging.StreamHandler()
 handler.setFormatter(formatter)
 logger.addHandler(handler)
 
+@dataclass
+class Domain:
+
+    name: str
+    build_dir: str
 
 class Domains:
 
@@ -79,7 +84,7 @@ class Domains:
             exit(1)
 
         self._build_dir = data['build_dir']
-        self._domains = {
+        self._domains: dict[str, Domain] = {
             d['name']: Domain(d['name'], d['build_dir'])
             for d in data['domains']
         }
@@ -92,7 +97,7 @@ class Domains:
         self._flash_order = self.get_domains(data.get('flash_order', []))
 
     @staticmethod
-    def from_file(domains_file):
+    def from_file(domains_file) -> 'Domains':
         '''Load domains from a domains.yaml file.
         '''
         try:
@@ -125,7 +130,7 @@ class Domains:
         return domains
 
     @staticmethod
-    def from_yaml(domains_yaml):
+    def from_yaml(domains_yaml) -> 'Domains':
         '''Load domains from a string with YAML contents.
         '''
         try:
@@ -135,7 +140,7 @@ class Domains:
             logger.critical(f'Invalid domains.yaml: {e}')
             exit(1)
 
-    def get_domains(self, names=None, default_flash_order=False):
+    def get_domains(self, names=None, default_flash_order=False) -> list[Domain]:
         if names is None:
             if default_flash_order:
                 return self._flash_order
@@ -150,15 +155,9 @@ class Domains:
             exit(1)
         return found
 
-    def get_default_domain(self):
+    def get_default_domain(self) -> Domain:
         return self._default_domain
 
     def get_top_build_dir(self):
         return self._build_dir
 
-
-@dataclass
-class Domain:
-
-    name: str
-    build_dir: str
